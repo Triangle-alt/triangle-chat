@@ -1,5 +1,5 @@
 /* Keeps a full copy of the app on the phone, so it opens without internet. */
-const CACHE = "triangle-chat-20261227-1322";
+const CACHE = "triangle-chat-20261227-1332";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting()));

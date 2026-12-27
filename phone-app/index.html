@@ -183,7 +183,7 @@ td.num { font-family: var(--font-mono); white-space: nowrap; direction: ltr; tex
 .composer button { flex: none; width: 46px; height: 46px; border-radius: 50%; border: none; background: var(--chat-send); color: #fff; padding: 0; display: grid; place-items: center; }
 .composer button svg { width: 20px; height: 20px; transform: scaleX(-1); }
 
-/* visible way out: during practice, and after the phase has ended */
+/* visible way out: in practice after the parent has replied, and after the phase has ended */
 .exitbar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff3d6; color: #3d2f0a; font-size: 14px; font-weight: 600; padding: 8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); }
 #lock .exitbar { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding-top: 12px; }
 .exitbar button { background: #3d2f0a; color: #fff; border: none; padding: 10px 14px; font-family: var(--font-phone); font-size: 14.5px; }
@@ -216,12 +216,11 @@ td.num { font-family: var(--font-mono); white-space: nowrap; direction: ltr; tex
       <header>
         <div class="eyebrow">Triangle · Still-Face &amp; Technoference</div>
         <h1>צ'אט טכנופרנס</h1>
-        <p class="lede">סימולציה של הודעות נכנסות לשלב 2 של הפרדיגמה. אין סים, אין אינטרנט ואין צ'אטים אחרים: ההודעות מגיעות לפי התסריט בלבד, וכל הזמנים נרשמים.</p>
       </header>
 
       <div class="card" id="appCard">
         <div id="appStatus" aria-live="polite" style="font-weight:600">בודק אם האפליקציה מוכנה לעבודה בלי אינטרנט…</div>
-        <div class="row"><button type="button" class="primary" id="installBtn" hidden>התקנה בטלפון</button><span class="hint">גרסה 20261227-1322</span></div>
+        <div class="row"><button type="button" class="primary" id="installBtn" hidden>התקנה בטלפון</button><span class="hint">גרסה 20261227-1332</span></div>
       </div>
 
       <div class="card">
@@ -318,7 +317,7 @@ td.num { font-family: var(--font-mono); white-space: nowrap; direction: ltr; tex
         <button type="button" id="testBtn">בדיקת צליל ורטט</button>
         <span class="hint" id="testNote"></span>
       </div>
-      <div class="hint" id="practiceNote" aria-live="polite">תרגול: הודעת ניסיון אחת, לפני הפרדיגמה, כדי לוודא שההורה יודע לפתוח ולענות. לסיום התרגול: הכפתור "סיום התרגול וחזרה למסך הראשי", שמופיע לאורך כל התרגול. התרגול לא נשמר כסשן, רק נרשם בסשן שאחריו.</div>
+      <div class="hint" id="practiceNote" aria-live="polite">תרגול: הודעת ניסיון אחת, לפני הפרדיגמה, כדי לוודא שההורה יודע לפתוח ולענות. לסיום התרגול: הכפתור "סיום התרגול וחזרה למסך הראשי", שמופיע אחרי שההורה שולח תשובה. התרגול לא נשמר כסשן, רק נרשם בסשן שאחריו.</div>
 
       <div class="card">
         <h2>סשנים שמורים במכשיר</h2>
@@ -696,7 +695,7 @@ td.num { font-family: var(--font-mono); white-space: nowrap; direction: ltr; tex
 
   /* ---------------- phone UI ---------------- */
   function renderExit() {
-    const on = !!S && (S.practice || S.phase === "ended");
+    const on = !!S && (S.practice ? S.replied.length > 0 : S.phase === "ended"); // practice: only once the parent has replied
     document.querySelectorAll("[data-exit]").forEach((el) => {
       el.hidden = !on; if (!on) return;
       el.querySelector("span").textContent = S.practice ? "תרגול" : "השלב הסתיים";
@@ -778,7 +777,7 @@ td.num { font-family: var(--font-mono); white-space: nowrap; direction: ltr; tex
     const firstForMsg = i != null && !S.replied.includes(i);
     log("reply_sent", { msg: i == null ? "" : i + 1, text, note: firstForMsg ? "" : "extra reply", phase: S.phase });
     if (firstForMsg) {
-      S.replied.push(i); persist();
+      S.replied.push(i); persist(); renderExit(); scrollMsgs();
       if (S.practice && S.endText) { later(() => showTyping(true), 0.6); later(() => deliver(null, true), 2); }
       if (S.phase === "active" && S.cfg.mode === "contingent") { clearTimeout(fallbackTimer); scheduleNext(i + 1, S.cfg.gap); }
     }
