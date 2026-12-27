@@ -150,9 +150,9 @@ td.num { font-family: var(--font-mono); white-space: nowrap; direction: ltr; tex
   max-width: 460px; margin: 0 auto; background: #ffffff; color: #111b21; border-radius: 18px;
   box-shadow: 0 8px 28px rgba(0,0,0,.28); padding: 12px 14px; display: flex; gap: 12px; align-items: center;
   font-family: var(--font-phone); border: none; text-align: right; font-weight: 400;
-  transform: translateY(-140%); transition: transform .28s cubic-bezier(.2,.8,.2,1);
+  transform: translateY(calc(-100% - env(safe-area-inset-top, 0px) - 40px)); visibility: hidden; transition: transform .28s cubic-bezier(.2,.8,.2,1), visibility 0s linear .28s;
 }
-#banner.show { transform: translateY(0); }
+#banner.show { transform: translateY(0); visibility: visible; transition: transform .28s cubic-bezier(.2,.8,.2,1), visibility 0s; }
 #banner .nt { min-width: 0; flex: 1; }
 #banner .nt b { display: flex; justify-content: space-between; font-size: 14px; }
 #banner .nt b small { font-weight: 400; color: #6b7a83; }
@@ -182,6 +182,11 @@ td.num { font-family: var(--font-mono); white-space: nowrap; direction: ltr; tex
 .composer textarea { flex: 1; min-height: 0; height: 44px; max-height: 120px; resize: none; border-radius: 22px; border: none; background: var(--chat-input-bg); color: var(--bubble-fg); padding: 11px 16px; font-family: var(--font-phone); font-size: 16px; line-height: 1.35; }
 .composer button { flex: none; width: 46px; height: 46px; border-radius: 50%; border: none; background: var(--chat-send); color: #fff; padding: 0; display: grid; place-items: center; }
 .composer button svg { width: 20px; height: 20px; transform: scaleX(-1); }
+
+/* visible way out: during practice, and after the phase has ended */
+.exitbar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff3d6; color: #3d2f0a; font-size: 14px; font-weight: 600; padding: 8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px)); }
+#lock .exitbar { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding-top: 12px; }
+.exitbar button { background: #3d2f0a; color: #fff; border: none; padding: 10px 14px; font-family: var(--font-phone); font-size: 14.5px; }
 
 /* RA control sheet (opened by long-pressing the status bar) */
 #ra {
@@ -216,7 +221,7 @@ td.num { font-family: var(--font-mono); white-space: nowrap; direction: ltr; tex
 
       <div class="card" id="appCard">
         <div id="appStatus" aria-live="polite" style="font-weight:600">בודק אם האפליקציה מוכנה לעבודה בלי אינטרנט…</div>
-        <div class="row"><button type="button" class="primary" id="installBtn" hidden>התקנה בטלפון</button><span class="hint">גרסה 20261227-1247</span></div>
+        <div class="row"><button type="button" class="primary" id="installBtn" hidden>התקנה בטלפון</button><span class="hint">גרסה 20261227-1322</span></div>
       </div>
 
       <div class="card">
@@ -305,7 +310,7 @@ td.num { font-family: var(--font-mono); white-space: nowrap; direction: ltr; tex
         <div class="row"><button type="button" class="link" id="resetScript">שחזור התסריט המקורי</button></div>
       </details>
 
-      <div class="note">בזמן הסימולציה: <b>לחיצה ארוכה (שנייה) על שורת השעה בראש המסך</b> פותחת את תפריט העוזרת: סיום השלב, מעבר לסיכום או ביטול הסשן.</div>
+      <div class="note">בזמן הסימולציה: <b>לחיצה ארוכה (שנייה) על שורת השעה בראש המסך</b> פותחת את תפריט העוזרת: סיום השלב, מעבר לסיכום או ביטול הסשן. כשהשלב נגמר מופיע גם כפתור "מעבר לסיכום".</div>
 
       <div class="row">
         <button type="button" id="practiceBtn">תרגול עם ההורה</button>
@@ -313,7 +318,7 @@ td.num { font-family: var(--font-mono); white-space: nowrap; direction: ltr; tex
         <button type="button" id="testBtn">בדיקת צליל ורטט</button>
         <span class="hint" id="testNote"></span>
       </div>
-      <div class="hint" id="practiceNote" aria-live="polite">תרגול: הודעת ניסיון אחת, לפני הפרדיגמה, כדי לוודא שההורה יודע לפתוח ולענות. לסיום התרגול: לחיצה ארוכה על שורת השעה ← "סיום התרגול". התרגול לא נשמר כסשן, רק נרשם בסשן שאחריו.</div>
+      <div class="hint" id="practiceNote" aria-live="polite">תרגול: הודעת ניסיון אחת, לפני הפרדיגמה, כדי לוודא שההורה יודע לפתוח ולענות. לסיום התרגול: הכפתור "סיום התרגול וחזרה למסך הראשי", שמופיע לאורך כל התרגול. התרגול לא נשמר כסשן, רק נרשם בסשן שאחריו.</div>
 
       <div class="card">
         <h2>סשנים שמורים במכשיר</h2>
@@ -357,10 +362,11 @@ td.num { font-family: var(--font-mono); white-space: nowrap; direction: ltr; tex
   <div id="lock" class="sim" hidden>
     <div class="statusbar" data-sb><span data-clock></span><span class="sb-icons"><span class="sig"><i style="height:4px"></i><i style="height:6px"></i><i style="height:8px"></i><i style="height:11px"></i></span><span class="batt"></span></span></div>
     <div class="lock-body">
-      <div class="lock-time" data-clock></div>
+      <div class="lock-time" data-clock data-sb></div>
       <div class="lock-date" id="lockDate"></div>
       <div class="lock-cards" id="lockCards"></div>
     </div>
+    <div class="exitbar" data-exit hidden><span></span><button type="button"></button></div>
   </div>
 
   <div id="chat" class="sim" hidden>
@@ -368,8 +374,9 @@ td.num { font-family: var(--font-mono); white-space: nowrap; direction: ltr; tex
     <div class="chat-head">
       <button type="button" class="back" id="chatBack" aria-label="חזרה">&#8594;</button>
       <div class="av" id="chatAv"></div>
-      <div class="who"><b id="chatName"></b><span id="chatSub">מחוברים</span></div>
+      <div class="who" data-sb><b id="chatName"></b><span id="chatSub">מחוברים</span></div>
     </div>
+    <div class="exitbar" data-exit hidden><span></span><button type="button"></button></div>
     <div class="msgs" id="msgs"></div>
     <form class="composer" id="composer">
       <textarea id="reply" rows="1" placeholder="הודעה" aria-label="הודעה" enterkeyhint="send"></textarea>
@@ -658,7 +665,7 @@ td.num { font-family: var(--font-mono); white-space: nowrap; direction: ltr; tex
     if (!S || S.phase !== "active") return;
     clearTimers(); showTyping(false);
     S.phase = "ended";
-    log("phase_end");
+    log("phase_end"); renderExit();
     if (S.endText) deliver(null, true);
   }
 
@@ -671,7 +678,7 @@ td.num { font-family: var(--font-mono); white-space: nowrap; direction: ltr; tex
     const n = $("practiceNote");
     n.textContent = lastPractice.replied ? "התרגול הסתיים: ההורה פתח את ההודעה וענה ✓. אפשר להתחיל." : "התרגול הסתיים בלי תשובה מההורה. כדאי לחזור על התרגול.";
     n.style.color = lastPractice.replied ? "var(--ok)" : "var(--danger)"; n.style.fontWeight = "600";
-    showSetup();
+    showSetup(); $("startBtn").scrollIntoView({ block: "center" });
   }
 
   function finishSession(status) {
@@ -688,7 +695,17 @@ td.num { font-family: var(--font-mono); white-space: nowrap; direction: ltr; tex
   }
 
   /* ---------------- phone UI ---------------- */
+  function renderExit() {
+    const on = !!S && (S.practice || S.phase === "ended");
+    document.querySelectorAll("[data-exit]").forEach((el) => {
+      el.hidden = !on; if (!on) return;
+      el.querySelector("span").textContent = S.practice ? "תרגול" : "השלב הסתיים";
+      el.querySelector("button").textContent = S.practice ? "סיום התרגול וחזרה למסך הראשי" : "מעבר לסיכום";
+    });
+  }
+  document.querySelectorAll("[data-exit] button").forEach((b) => b.addEventListener("click", () => finishSession("complete")));
   function showScreen(name) {
+    renderExit();
     $("setup").hidden = name !== "setup"; $("summary").hidden = name !== "summary";
     $("lock").hidden = name !== "lock"; $("chat").hidden = name !== "chat";
     if (name === "setup" || name === "summary") window.scrollTo(0, 0);
