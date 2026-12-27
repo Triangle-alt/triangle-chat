@@ -144,20 +144,6 @@ td.num { font-family: var(--font-mono); white-space: nowrap; direction: ltr; tex
 .ncard .nt span { display: block; font-size: 14.5px; opacity: .95; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
 .av { width: 40px; height: 40px; border-radius: 50%; background: #3d7b86; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 17px; }
 
-#banner {
-  position: fixed; z-index: 60; left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px));
-  top: calc(var(--vvtop, 0px) + env(safe-area-inset-top, 0px) + 8px);
-  max-width: 460px; margin: 0 auto; background: #ffffff; color: #111b21; border-radius: 18px;
-  box-shadow: 0 8px 28px rgba(0,0,0,.28); padding: 12px 14px; display: flex; gap: 12px; align-items: center;
-  font-family: var(--font-phone); border: none; text-align: right; font-weight: 400;
-  transform: translateY(calc(-100% - env(safe-area-inset-top, 0px) - 40px)); visibility: hidden; transition: transform .28s cubic-bezier(.2,.8,.2,1), visibility 0s linear .28s;
-}
-#banner.show { transform: translateY(0); visibility: visible; transition: transform .28s cubic-bezier(.2,.8,.2,1), visibility 0s; }
-#banner .nt { min-width: 0; flex: 1; }
-#banner .nt b { display: flex; justify-content: space-between; font-size: 14px; }
-#banner .nt b small { font-weight: 400; color: #6b7a83; }
-#banner .nt span { display: block; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-
 #chat { background: var(--chat-bg); color: var(--bubble-fg); }
 #chat .statusbar { background: var(--chat-head); color: var(--chat-head-fg); }
 .chat-head { flex: none; background: var(--chat-head); color: var(--chat-head-fg); display: flex; align-items: center; gap: 10px; padding: 6px max(10px, env(safe-area-inset-right, 0px)) 10px max(10px, env(safe-area-inset-left, 0px)); }
@@ -202,7 +188,6 @@ td.num { font-family: var(--font-mono); white-space: nowrap; direction: ltr; tex
 #ra .btns button { padding: 12px 8px; }
 
 @media (prefers-reduced-motion: reduce) {
-  #banner { transition: none; }
   .b.typing i { animation: none; opacity: .8; }
 }
 </style>
@@ -220,7 +205,7 @@ td.num { font-family: var(--font-mono); white-space: nowrap; direction: ltr; tex
 
       <div class="card" id="appCard">
         <div id="appStatus" aria-live="polite" style="font-weight:600">בודק אם האפליקציה מוכנה לעבודה בלי אינטרנט…</div>
-        <div class="row"><button type="button" class="primary" id="installBtn" hidden>התקנה בטלפון</button><span class="hint">גרסה 20261227-1332</span></div>
+        <div class="row"><button type="button" class="primary" id="installBtn" hidden>התקנה בטלפון</button><span class="hint">גרסה 20261227-1431</span></div>
       </div>
 
       <div class="card">
@@ -383,11 +368,6 @@ td.num { font-family: var(--font-mono); white-space: nowrap; direction: ltr; tex
     </form>
   </div>
 
-  <button type="button" id="banner" aria-label="הודעה חדשה">
-    <div class="av" id="banAv"></div>
-    <div class="nt"><b><span id="banName"></span><small>עכשיו</small></b><span id="banText"></span></div>
-  </button>
-
   <div id="ra" hidden>
     <div class="sheet" role="dialog" aria-label="תפריט עוזרת מחקר">
       <h2>תפריט עוזרת</h2>
@@ -407,11 +387,11 @@ td.num { font-family: var(--font-mono); white-space: nowrap; direction: ltr; tex
   "use strict";
   document.documentElement.lang = "he";
 
-  const LS_CFG = "tsim.config.v10";
+  const LS_CFG = "tsim.config.v11";
   const LS_SES = "tsim.sessions.v1";
   const DEFAULT_CFG = {
     sender: "צוות המחקר",
-    firstDelay: 6, phaseLen: 120, mode: "fixed", gap: 4, maxWait: 20, gaps: "10, 10, 10, 28, 28, 28", fullscreen: true,
+    firstDelay: 6, phaseLen: 120, mode: "fixed", gap: 4, maxWait: 20, gaps: "14, 14, 14, 24, 24, 24", fullscreen: true,
     script: [
       "היי! ספרי לנו בבקשה, באיזו שעה {התינוקת|התינוק} שלך {קמה|קם} בבוקר? | היי! ספר לנו בבקשה, באיזו שעה {התינוקת|התינוק} שלך {קמה|קם} בבוקר?",
       "באיזו שעה {התינוקת|התינוק} שלך {הולכת|הולך} לישון בלילה?",
@@ -614,7 +594,7 @@ td.num { font-family: var(--font-mono); white-space: nowrap; direction: ltr; tex
         log("practice_done", { note: "practice at " + hms(lastPractice.wall) + ", replied=" + (lastPractice.replied ? "yes" : "no") });
       else log("practice_done", { note: "no practice before this session" });
     }
-    $("chatName").textContent = cfg.sender; $("chatAv").textContent = cfg.sender.trim().charAt(0); $("banName").textContent = cfg.sender; $("banAv").textContent = cfg.sender.trim().charAt(0);
+    $("chatName").textContent = cfg.sender; $("chatAv").textContent = cfg.sender.trim().charAt(0);
     $("msgs").innerHTML = ""; addDay(); $("lockCards").innerHTML = ""; $("reply").value = "";
     showScreen("lock");
     if (!practice) log("phase_start", { rel: 0, wall: S.t0Wall });
@@ -653,7 +633,7 @@ td.num { font-family: var(--font-mono); white-space: nowrap; direction: ltr; tex
     log(isEnd ? "end_msg_delivered" : "msg_delivered", { msg: isEnd ? "end" : i + 1, text, chatOpen: S.chatOpen });
     addBubble("in", text, ts);
     if (S.chatOpen) { chime(false); }
-    else { S.unread++; notify(text); }
+    else { S.unread++; notify(); }
     if (!isEnd && !S.practice && S.cfg.mode === "contingent") {
       clearTimeout(fallbackTimer);
       fallbackTimer = setTimeout(() => { if (S && S.phase === "active" && !S.replied.includes(i)) { log("no_reply_timeout", { msg: i + 1 }); scheduleNext(i + 1, 0.01); } }, S.cfg.maxWait * 1000);
@@ -671,7 +651,7 @@ td.num { font-family: var(--font-mono); white-space: nowrap; direction: ltr; tex
   function endPractice() {
     clearTimers(); showTyping(false);
     lastPractice = { wall: S.startWall, parent: S.parent, replied: S.replied.length > 0 };
-    wakeOff(); hideBanner(); // stay in full screen, so the browser's notice does not reappear in the real session
+    wakeOff(); // stay in full screen, so the browser's notice does not reappear in the real session
     S = null; $("ra").hidden = true;
     $("msgs").innerHTML = ""; $("lockCards").innerHTML = ""; $("reply").value = "";
     const n = $("practiceNote");
@@ -687,7 +667,7 @@ td.num { font-family: var(--font-mono); white-space: nowrap; direction: ltr; tex
     if (S.phase === "active") { S.phase = "ended"; log("phase_end", { note: "at finish" }); }
     S.done = true; S.status = status || "complete";
     log(status === "aborted" ? "session_aborted" : "session_end");
-    wakeOff(); fsOff(); hideBanner();
+    wakeOff(); fsOff();
     const id = S.id; S = null;
     $("ra").hidden = true;
     openSummary(id);
@@ -728,15 +708,10 @@ td.num { font-family: var(--font-mono); white-space: nowrap; direction: ltr; tex
     } else { if (t) t.remove(); $("chatSub").textContent = "מחוברים"; }
   }
 
-  let bannerTimer = null;
-  function notify(text) {
+  function notify() {
     chime(true); buzz();
-    $("banText").textContent = text;
-    const b = $("banner"); b.classList.add("show");
-    clearTimeout(bannerTimer); bannerTimer = setTimeout(hideBanner, 5000);
     renderLockCards();
   }
-  function hideBanner() { $("banner").classList.remove("show"); }
   function renderLockCards() {
     const box = $("lockCards"); box.innerHTML = "";
     if (!S || !S.unread) return;
@@ -753,11 +728,10 @@ td.num { font-family: var(--font-mono); white-space: nowrap; direction: ltr; tex
   }
   function openChat(via) {
     if (!S) return;
-    hideBanner(); S.unread = 0; S.chatOpen = true; renderLockCards();
+    S.unread = 0; S.chatOpen = true; renderLockCards();
     log("chat_opened", { note: via });
     showScreen("chat"); scrollMsgs();
   }
-  $("banner").addEventListener("click", () => openChat("banner"));
   $("chatBack").addEventListener("click", () => { if (!S) return; S.chatOpen = false; log("chat_closed"); showScreen("lock"); renderLockCards(); });
 
   $("reply").addEventListener("input", () => {
@@ -969,7 +943,6 @@ td.num { font-family: var(--font-mono); white-space: nowrap; direction: ltr; tex
     const c = S.cfg;
     S.t0Perf = now() - (Date.now() - S.t0Wall);
     $("chatName").textContent = c.sender; $("chatAv").textContent = c.sender.trim().charAt(0);
-    $("banName").textContent = c.sender; $("banAv").textContent = c.sender.trim().charAt(0);
     $("msgs").innerHTML = ""; addDay(); (S.chat || []).forEach((m) => addBubble(m.who, m.text, m.ts));
     log("resumed_after_reload");
     wakeOn();
